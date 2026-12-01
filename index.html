@@ -1,0 +1,215 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Little Paddocks</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Paddocks"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#bfe3d6"><style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!-- Built from paddocks.html: this wrapper plus that file, unchanged. Edit paddocks.html, then rebuild. -->
+<title>Little Paddocks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chelsea+Market&family=Nunito+Sans:wght@500;700;800&display=swap">
+<style>
+/* Layout: the zoo map fills the screen. Phone upright: score bar and three wish chips on top, a hand of three tiles at the bottom.
+   Wide screens: the wishes become a list on the left. Phone on its side: score and wishes left, hand on the right. */
+:root{--sky:#bfe3d6;--paper:#fffaf0;--ink:#24402f;--dim:#4f6b58;--leaf:#2f7d46;--sun:#f2a93b;--berry:#b83a4e;--line:#cfe0cb;--soft:#e4eedd;--shade:rgba(36,64,47,.2);
+ --display:"Chelsea Market","Trebuchet MS",sans-serif;--body:"Nunito Sans","Segoe UI",system-ui,sans-serif;
+ --gl:max(16px,env(safe-area-inset-left,0px));--gr:max(16px,env(safe-area-inset-right,0px));--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--sky);color:var(--ink);font:500 16px/1.3 var(--body);overflow:hidden;touch-action:none;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.card{background:var(--paper);border-radius:14px;box-shadow:0 3px 0 var(--shade)}
+.b{font-weight:800;font-size:17px;background:var(--leaf);color:#fff;border-radius:12px;padding:0 20px;min-height:48px;box-shadow:0 3px 0 rgba(36,64,47,.32)}
+.b.q{background:var(--soft);color:var(--ink);box-shadow:0 3px 0 var(--shade)}
+.b:active{transform:translateY(2px);box-shadow:none}
+.b:disabled{opacity:.4;cursor:default}
+
+/* top: score bar, menu, wishes */
+#hud{position:fixed;top:calc(8px + var(--st));left:var(--gl);right:var(--gr);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#hud>*,#top>*{pointer-events:auto}
+#top{display:flex;gap:8px;align-items:stretch;pointer-events:none}
+#stats{flex:1;min-width:0;display:flex;justify-content:space-around;align-items:center;gap:8px;padding:6px 10px;min-height:54px}
+#stats div{display:flex;flex-direction:column;align-items:center;white-space:nowrap}
+#stats b{font:400 24px/1.05 var(--display)}
+#stats span{color:var(--dim);font-size:14px;line-height:1.15}
+#menu{padding:0 16px;font-weight:800;min-width:52px}
+#wish{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;pointer-events:none}
+#wish>*{pointer-events:auto}
+.w{padding:7px 10px;min-height:46px;font-size:14px;font-weight:700;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0}
+.w .r1{display:flex;justify-content:space-between;gap:6px;align-items:baseline}
+.w em{font-style:normal;color:var(--leaf);font-weight:800;white-space:nowrap}
+.w i,.bar{display:block;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.w i u,.bar u{display:block;height:100%;background:var(--leaf);border-radius:3px;transition:width .3s}
+.wf{display:none}
+#wish.open{grid-template-columns:1fr;gap:6px}
+#wish.open .wf{display:inline}#wish.open .ws{display:none}
+
+/* bottom: hint, place and undo, hand of three */
+#dock{position:fixed;left:var(--gl);right:var(--gr);bottom:calc(10px + var(--sb));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
+#tip{padding:9px 14px;font-size:15px;font-weight:700;max-width:440px;text-align:center;text-wrap:balance;pointer-events:none}
+#mid{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:8px;width:100%;max-width:560px;min-height:48px;pointer-events:none}
+#mid>*,#hand>*{pointer-events:auto}
+#go{grid-column:2;animation:rise .16s ease-out}
+#un{grid-column:3;justify-self:end;padding:0 16px;font-size:15px}
+@keyframes rise{from{transform:translateY(8px);opacity:0}}
+#hand{display:flex;gap:8px;width:100%;max-width:560px;align-items:stretch;pointer-events:none}
+.t{flex:1 1 0;min-width:0;min-height:128px;padding:8px 6px;border:3px solid transparent;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;transition:transform .12s}
+.t.on{border-color:var(--sun);transform:translateY(-8px)}
+.t .e{font-size:36px;line-height:1.1}
+.t h3{margin:0;font:400 16px/1.1 var(--display)}
+.t p{margin:0;font-size:14px;line-height:1.3;display:flex;flex-wrap:wrap;justify-content:center;gap:0 7px}
+.t p span{white-space:nowrap}
+.g{color:var(--leaf);font-weight:800}.r{color:var(--berry);font-weight:800}.t .n{color:var(--dim);font-weight:700}
+
+/* menu and end screens */
+#ov{position:fixed;inset:0;background:rgba(36,64,47,.58);display:flex;padding:calc(16px + var(--st)) var(--gr) calc(16px + var(--sb)) var(--gl);overflow:auto;touch-action:pan-y}
+#ov .card{margin:auto;padding:22px;width:min(560px,100%);display:flex;flex-direction:column;gap:14px;animation:rise .2s ease-out}
+h1{font:400 clamp(32px,8vw,48px)/1 var(--display);margin:0;text-wrap:balance}
+#ov p{margin:0}
+.big b{font:400 56px/1 var(--display);color:var(--leaf)}
+.al{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px}
+.al div,.new div{background:var(--soft);border-radius:10px;padding:6px 2px;text-align:center;font-size:14px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.al span,.new span{display:block;font-size:28px;line-height:1.2}
+.al .no{color:var(--dim)}.al .no span{filter:grayscale(1) brightness(.45) opacity(.3)}
+.new{display:flex;gap:8px;flex-wrap:wrap}.new div{padding:8px 14px;background:#fbe6b8}.new span{font-size:46px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .b{flex:1 1 auto}
+
+/* wide screens: wishes as a readable list on the left */
+@media(min-width:760px) and (min-height:521px){
+ #top{align-self:center;width:min(480px,100%)}
+ #wish{width:250px;grid-template-columns:1fr;gap:6px}
+ .wf{display:inline}.ws{display:none}
+ .t{min-height:140px}.t .e{font-size:40px}
+}
+/* phone on its side: score and wishes left, hand right */
+@media(orientation:landscape) and (max-height:520px){
+ #hud{right:auto;width:236px;gap:6px}
+ #stats .best{display:none}
+ #wish{grid-template-columns:1fr;gap:5px}
+ .wf{display:inline}.ws{display:none}
+ .w{min-height:40px;padding:5px 10px}
+ #dock{left:auto;top:calc(8px + var(--st));bottom:calc(8px + var(--sb));width:216px;gap:6px}
+ #hand{flex-direction:column;flex:1;min-height:0;gap:6px}
+ .t{display:grid;grid-template-columns:auto 1fr;align-content:center;column-gap:8px;row-gap:1px;text-align:left;min-height:0;padding:4px 8px}
+ .t.on{transform:translateX(-8px)}
+ .t .e{grid-row:1/4;align-self:center;font-size:30px}
+ .t p{justify-content:flex-start}
+ #mid{order:2;grid-template-columns:1fr auto}#go{grid-column:1;justify-self:stretch;padding:0 8px}#un{grid-column:2}
+ #tip{position:fixed;left:50%;bottom:calc(8px + var(--sb));transform:translateX(-50%);width:max(150px,calc(100vw - 530px))}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<canvas id="c" aria-label="Zoo map"></canvas>
+<div id="hud">
+ <div id="top"><div id="stats" class="card"><div><b id="s">0</b><span>points</span></div><div><b id="n">0</b><span>tiles left</span></div><div class="best"><b id="best">0</b><span>best</span></div></div><button id="menu" class="card">Menu</button></div>
+ <div id="wish"></div>
+</div>
+<div id="dock"><div id="tip" class="card" hidden></div><div id="mid"><button id="go" class="b" hidden></button><button id="un" class="b q">Undo</button></div><div id="hand"></div></div>
+<div id="ov" hidden></div>
+<script>
+"use strict";
+// each tile: emoji, name, ground colour, what it likes beside it (points each), what it can't stand, when it unlocks (total points ever)
+const T={
+ grass:{e:"🌾",n:"Grass",c:"#b9d46f",k:"land"},tree:{e:"🌳",n:"Trees",c:"#79b768",k:"land"},pond:{e:"💧",n:"Pond",c:"#79c3e0",k:"land"},rock:{e:"⛰️",n:"Rocks",c:"#c4bba8",k:"land"},
+ path:{e:"🎈",n:"Path",c:"#ecd9b0",k:"path"},snack:{e:"🍿",n:"Snack stand",c:"#f4c27a",k:"path",like:{path:6,animal:2},dis:["snack"]},bench:{e:"🌷",n:"Garden",c:"#f0b9c8",k:"path",like:{path:4,tree:3},dis:[]},
+ zebra:{e:"🦓",n:"Zebra",c:"#d6cf7a",like:{grass:5,zebra:4},dis:["lion","tiger"],at:0},monkey:{e:"🐒",n:"Monkey",c:"#8cc07a",like:{tree:5,path:3},dis:["croc","tiger"],at:0},duck:{e:"🦆",n:"Duck",c:"#8fcfe0",like:{pond:6,duck:3},dis:["fox","croc"],at:0},rabbit:{e:"🐇",n:"Rabbit",c:"#c6dc8c",like:{grass:3,rabbit:5},dis:["fox","lion"],at:0},
+ fox:{e:"🦊",n:"Fox",c:"#c2b877",like:{tree:6,rock:4},dis:["fox"],at:150},turtle:{e:"🐢",n:"Turtle",c:"#8fc7a8",like:{pond:5,rock:5},dis:["croc"],at:300},giraffe:{e:"🦒",n:"Giraffe",c:"#dcc56d",like:{tree:5,zebra:4,path:3},dis:["lion"],at:500},lion:{e:"🦁",n:"Lion",c:"#dcb765",like:{rock:7,grass:4},dis:["tiger","zebra","rabbit"],at:800},
+ penguin:{e:"🐧",n:"Penguin",c:"#bfe0ec",like:{pond:4,penguin:6},dis:["lion","croc"],at:1200},camel:{e:"🐫",n:"Camel",c:"#e6cd96",like:{rock:5,camel:4,path:3},dis:["pond"],at:1700},croc:{e:"🐊",n:"Crocodile",c:"#86b48c",like:{pond:8},dis:["duck","turtle","penguin"],at:2300},elephant:{e:"🐘",n:"Elephant",c:"#c9c79a",like:{pond:5,grass:4,elephant:6},dis:["rabbit"],at:3000},
+ flamingo:{e:"🦩",n:"Flamingo",c:"#f2b4b4",like:{flamingo:5,pond:5},dis:["croc","fox"],at:4000},tiger:{e:"🐅",n:"Tiger",c:"#cfa860",like:{tree:7,pond:4},dis:["lion","tiger"],at:5200},gorilla:{e:"🦍",n:"Gorilla",c:"#86a878",like:{tree:5,monkey:5,gorilla:5},dis:["tiger"],at:6500},panda:{e:"🐼",n:"Panda",c:"#a8cf9a",like:{tree:9,path:4},dis:["lion","tiger","croc"],at:8000}};
+for(const k in T)if(!T[k].k)T[k].k="animal";
+const AN=Object.keys(T).filter(k=>T[k].k==="animal"),EMO='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+const KEY="paddocks1";let M={best:0,total:0,games:0,seen:{}},S=null;
+try{const d=JSON.parse(localStorage.getItem(KEY)||"{}");if(d.M)M=d.M;if(d.S)S=d.S}catch(e){}
+if(M.snd===undefined)M.snd=true;if(M.vib===undefined)M.vib=true;if(M.tut===undefined)M.tut=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({M,S}))}catch(e){}};
+const $=i=>document.getElementById(i),calm=matchMedia("(prefers-reduced-motion:reduce)").matches,fullWishes=matchMedia("(min-width:760px) and (min-height:521px),(orientation:landscape) and (max-height:520px)");
+let over=false,pend=null,coarse=matchMedia("(pointer:coarse)").matches,disp=0;
+const avail=()=>AN.filter(a=>T[a].at<=M.total+(S?S.score:0)),pick=a=>a[Math.random()*a.length|0],D=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]],id=(q,r)=>q+","+r;
+function draw1(){const x=Math.random();if(x<.52)return pick(avail());if(x<.86)return pick(["grass","grass","tree","tree","pond","pond","rock"]);return pick(["path","path","path","snack","bench"])}
+function fresh(){S={b:{"0,0":"grass","1,0":"pond","0,1":"tree","-1,1":"path"},score:0,left:28,hand:[],sel:0,w:[],done:0};for(let i=0;i<3;i++)S.hand.push(draw1());if(!S.hand.some(t=>T[t].k==="animal"))S.hand[0]=pick(avail());for(let i=0;i<3;i++)S.w.push(wish());S.o=avail().length;M.games++;over=false;pend=null;disp=0;save()}
+// wishes from visitors: each gives tiles when met
+function wish(){const a=avail(),l=S.done,o=[()=>{const t=pick(a);return{k:"count",t,n:count(t)+2+(l/6|0),txt:`Have ${count(t)+2+(l/6|0)} ${T[t].e}`}},()=>{const n=14+l*2+(Math.random()*6|0);return{k:"one",n,txt:`One tile worth ${n}`}},()=>{const n=S.score+50+l*14;return{k:"score",n,from:S.score,txt:`Reach ${n} points`}},()=>{const t=pick(["grass","tree","pond","rock","path"]),n=big(t)+2+(l/8|0);return{k:"big",t,n,txt:`${n} ${T[t].e} joined together`}},()=>{const n=Math.min(AN.length,kinds()+2);return{k:"kinds",n,txt:`${n} kinds of animal`}},()=>{const n=3+(l/5|0);return{k:"happy",n,txt:`${n} animals with 3 likes each`}}];
+ let w,g=0;do{w=pick(o)();w.tiles=w.k==="one"||w.k==="big"?6:w.k==="happy"?7:5}while((prog(w)>=w.n||S.w.some(x=>x.k===w.k))&&g++<30);return w}
+// the short form of a wish, for the chips on a phone
+function short(w,c){const e=w.t?T[w.t].e:"";return w.k==="count"?`${e} ${c}/${w.n}`:w.k==="one"?`Tile ${w.n}+`:w.k==="score"?`${w.n} pts`:w.k==="big"?`${e}${e} ${c}/${w.n}`:w.k==="kinds"?`🐾 ${c}/${w.n}`:`💚 ${c}/${w.n}`}
+const count=t=>Object.values(S.b).filter(x=>x===t).length,kinds=()=>new Set(Object.values(S.b).filter(x=>T[x].k==="animal")).size;
+function big(t){const seen={};let best=0;for(const k in S.b){if(S.b[k]!==t||seen[k])continue;let n=0,st=[k];seen[k]=1;while(st.length){const[q,r]=st.pop().split(",").map(Number);n++;for(const[a,b]of D){const j=id(q+a,r+b);if(S.b[j]===t&&!seen[j]){seen[j]=1;st.push(j)}}}best=Math.max(best,n)}return best}
+function likes(q,r,t){let n=0;for(const[a,b]of D){const o=S.b[id(q+a,r+b)];if(o&&T[t].like&&(T[t].like[o]||T[t].like[T[o].k]))n++}return n}
+function prog(w){if(w.k==="count")return count(w.t);if(w.k==="one")return S.lastOne||0;if(w.k==="score")return S.score;if(w.k==="big")return big(w.t);if(w.k==="kinds")return kinds();let n=0;for(const k in S.b)if(T[S.b[k]].k==="animal"){const[q,r]=k.split(",").map(Number);if(likes(q,r,S.b[k])>=3)n++}return n}
+// points for putting t here: its own likes, and what its neighbours gain from it
+function points(q,r,t){let p=T[t].k==="animal"?1:0,parts=[];for(const[a,b]of D){const k=id(q+a,r+b),o=S.b[k];if(!o)continue;let v=0;const A=T[t],B=T[o];if(A.like)v+=A.like[o]||A.like[B.k]||0;if(B.like)v+=B.like[t]||B.like[A.k]||0;if(t===o&&A.k==="land")v+=1;if(t==="path"&&o==="path")v+=2;if((A.dis&&A.dis.includes(o))||(B.dis&&B.dis.includes(t)))v-=8;if(v){p+=v;parts.push([q+a,r+b,v])}}return[p,parts]}
+const free=(q,r)=>!S.b[id(q,r)]&&D.some(([a,b])=>S.b[id(q+a,r+b)]);
+function place(q,r){const t=S.hand[S.sel];if(over||S.left<=0||!free(q,r))return;const[p,parts]=points(q,r,t);S.prev={q,r,t,sel:S.sel,score:S.score,left:S.left,hand:S.hand.slice(),w:JSON.stringify(S.w),done:S.done,lastOne:S.lastOne};S.b[id(q,r)]=t;S.score=Math.max(0,S.score+p);S.left--;S.lastOne=p;M.seen[t]=1;pend=null;if(M.tut<3)M.tut++;
+ fx.push({q,r,v:p,t:0});for(const x of parts)fx.push({q:x[0],r:x[1],v:x[2],t:-.15,small:1});pop[id(q,r)]=0;beep(p>0?440+Math.min(p,24)*22:170);buzz(p<0?[30,40,30]:14);
+ S.hand[S.sel]=draw1();if(!S.hand.some(h=>T[h].k==="animal"))S.hand[S.sel]=pick(avail());
+ for(let i=0;i<S.w.length;i++)if(prog(S.w[i])>=S.w[i].n){S.left+=S.w[i].tiles;S.done++;S.prev=null;note(`Wish granted: +${S.w[i].tiles} tiles`);beep(780);buzz([20,50,40]);S.lastOne=0;S.w[i]=wish()}
+ S.lastOne=0;const now=avail();if(now.length>(S.o||0)){const a=now[now.length-1];note(`New animal: ${T[a].e} ${T[a].n}`);beep(920);S.hand[S.sel]=a}S.o=now.length;
+ if(S.left<=0)end();else save();ui()}
+function undo(){const p=S.prev;if(!p||over)return;delete S.b[id(p.q,p.r)];S.score=p.score;S.left=p.left;S.hand=p.hand;S.sel=p.sel;S.w=JSON.parse(p.w);S.done=p.done;S.lastOne=p.lastOne;S.prev=null;pend=null;buzz(10);save();ui()}
+function end(){const s=S.score,before=M.total,rec=s>M.best&&M.best>0;M.best=Math.max(M.best,s);M.total+=s;const g=S;S=null;save();S=g;over=true;pend=null;
+ const got=AN.filter(a=>T[a].at>before&&T[a].at<=M.total),nx=AN.find(a=>T[a].at>M.total),lo=Math.max(...AN.filter(a=>T[a].at<=M.total).map(a=>T[a].at));
+ show(`<h1>${rec?"Your best zoo yet":"The zoo is full"}</h1><p class="big"><b>${s}</b> points</p><p>${g.done} ${g.done===1?"wish":"wishes"} granted. ${M.total} points over all your zoos.</p>
+ ${got.length?`<p><b>New ${got.length===1?"animal":"animals"}</b></p><div class="new">${got.map(a=>`<div><span>${T[a].e}</span>${T[a].n}</div>`).join("")}</div>`:""}
+ ${nx?`<div><p>Next animal at ${T[nx].at} points</p><i class="bar" style="margin-top:6px;height:10px;border-radius:5px"><u style="width:${Math.round((M.total-lo)/(T[nx].at-lo)*100)}%"></u></i></div>`:`<p>Every animal is unlocked.</p>`}
+ <div class="row"><button class="b" id="again">New zoo</button><button class="b q" id="look">Look at it</button></div>`);
+ $("again").onclick=newZoo;$("look").onclick=hide;beep(660);buzz([30,60,30,60,60])}
+function newZoo(){fresh();hide();ui();centre()}
+function nextAnimal(){const t=AN.find(a=>T[a].at>M.total);return t?`Next animal at ${T[t].at} points.`:"Every animal is unlocked."}
+function show(h){$("ov").innerHTML=`<div class="card">${h}</div>`;$("ov").hidden=false;$("ov").scrollTop=0}function hide(){$("ov").hidden=true}
+function menu(){const go=S&&S.left>0&&!over,started=go&&Object.keys(S.b).length>4,first=!M.total&&M.games<=1&&!started;
+ show(`<h1>Little Paddocks</h1><p>${first?"Build a small zoo one tile at a time. Put each animal next to what it likes, and keep it away from what it can't stand.":`${M.games} ${M.games===1?"zoo":"zoos"} built. Best: ${M.best} points. ${nextAnimal()}`}</p>
+ <div class="al">${AN.map(a=>{const ok=T[a].at<=M.total;return`<div class="${ok?"":"no"}"><span>${T[a].e}</span>${ok?T[a].n:"at "+T[a].at}</div>`}).join("")}</div>
+ <div class="row"><button class="b q" id="snd"></button>${navigator.vibrate?`<button class="b q" id="vib"></button>`:""}</div>
+ <div class="row">${go?`<button class="b" id="res">${started?"Go on":"Play"}</button>`:""}${first?"":`<button class="b ${go?"q":""}" id="nw">New zoo</button>`}</div>`);
+ const lab=()=>{$("snd").textContent="Sound: "+(M.snd?"on":"off");if($("vib"))$("vib").textContent="Vibration: "+(M.vib?"on":"off")};lab();
+ $("snd").onclick=()=>{M.snd=!M.snd;save();lab();beep(660)};if($("vib"))$("vib").onclick=()=>{M.vib=!M.vib;save();lab();buzz(20)};
+ if($("res"))$("res").onclick=hide;
+ if($("nw"))$("nw").onclick=e=>{if(started&&!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent="Throw this zoo away?";return}newZoo()}}
+$("menu").onclick=menu;$("un").onclick=undo;$("go").onclick=()=>{if(over)newZoo();else if(pend)place(...pend)};
+$("wish").onclick=()=>{const o=$("wish").classList.toggle("open");for(const b of $("wish").children)b.setAttribute("aria-expanded",o);layout()};
+const nm=k=>T[k]?T[k].e:k==="animal"?"🐾":k;
+function tipText(){if(over||M.tut>=3)return"";if(M.tut===0)return coarse?(pend?"Tap it again, or press Place.":"Tap a glowing spot to try your tile there."):"Click a glowing spot to put your tile there. The number is the points you get.";if(M.tut===1)return"Green numbers are happy neighbours. Red ones can't stand each other.";return"Grant a wish to get more tiles."+(fullWishes.matches?"":" Tap the wishes to read them.")}
+function ui(){$("n").textContent=S.left;$("n").style.color=S.left<=5?"var(--berry)":"";$("best").textContent=Math.max(M.best,S.score);if(calm){disp=S.score;$("s").textContent=disp}
+ const t=S.hand[S.sel];
+ $("hand").innerHTML=S.hand.map((h,i)=>{const x=T[h];return`<button class="t card ${i===S.sel?"on":""}" data-i="${i}" aria-pressed="${i===S.sel}"><span class="e">${x.e}</span><h3>${x.n}</h3>${x.like?`<p class="g">${Object.entries(x.like).map(([k,v])=>`<span>${nm(k)} +${v}</span>`).join("")}</p>`:`<p class="n">${x.k==="land"?"Joins its kind":"Joins paths"}</p>`}${x.dis&&x.dis.length?`<p class="r"><span>not ${x.dis.map(nm).join(" ")}</span></p>`:""}</button>`}).join("");
+ $("hand").querySelectorAll(".t").forEach(b=>b.onclick=()=>{S.sel=+b.dataset.i;ui()});
+ $("un").disabled=!S.prev||over;const g=$("go");
+ if(over){g.hidden=false;g.textContent="New zoo"}else if(pend&&free(...pend)){const[p]=points(pend[0],pend[1],t);g.hidden=false;g.textContent=`Place ${T[t].e} ${p<0?"":"+"}${p}`}else g.hidden=true;
+ const o=$("wish").classList.contains("open");
+ $("wish").innerHTML=S.w.map(w=>{const c=prog(w);return`<button class="w card" aria-expanded="${o}"><span class="r1"><span><span class="ws">${short(w,c)}</span><span class="wf">${w.txt}</span></span><em>+${w.tiles}<span class="wf"> tiles</span></em></span><i><u style="width:${w.k==="one"?0:Math.max(0,Math.min(100,(c-(w.from||0))/(w.n-(w.from||0))*100))}%"></u></i></button>`}).join("");
+ const tx=tipText();$("tip").hidden=!tx;$("tip").textContent=tx;layout()}
+// the map
+const cv=$("c"),c=cv.getContext("2d");let cam={x:0,y:0,z:Math.max(30,Math.min(46,Math.min(innerWidth,innerHeight)/10))},hover=null,fx=[],pop={},msg=null,area={x:0,y:0,w:innerWidth,h:innerHeight};
+function note(t){msg=msg&&msg.a<1.6&&!msg.t.includes("   ")?{t:msg.t+"   "+t,a:0}:{t,a:0}}
+// the part of the screen the controls leave free
+function layout(){const W=innerWidth,H=innerHeight,d=$("dock").getBoundingClientRect(),w=$("wish").getBoundingClientRect(),t=$("top").getBoundingClientRect();
+ if(d.width<W*.6&&d.height>H*.6)area={x:w.right,y:0,w:d.left-w.right,h:H};else{const top=w.width<W*.6?t.bottom:w.bottom;area={x:0,y:top,w:W,h:Math.max(60,d.top-top)}}}
+function centre(){layout();cam.x=area.x+area.w/2;cam.y=area.y+area.h/2}
+addEventListener("resize",()=>{const ox=area.x+area.w/2,oy=area.y+area.h/2;layout();cam.x+=area.x+area.w/2-ox;cam.y+=area.y+area.h/2-oy});
+const R3=Math.sqrt(3),px=(q,r)=>[cam.x+cam.z*R3*(q+r/2),cam.y+cam.z*1.5*r];
+function cell(x,y){const X=(x-cam.x)/cam.z,Y=(y-cam.y)/cam.z,r=Y/1.5,q=X/R3-r/2,s=-q-r;let a=Math.round(q),b=Math.round(r),d=Math.round(s);const da=Math.abs(a-q),db=Math.abs(b-r),dd=Math.abs(d-s);if(da>db&&da>dd)a=-b-d;else if(db>dd)b=-a-d;return[a,b]}
+function hex(x,y,z){c.beginPath();for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);c.lineTo(x+z*Math.cos(a),y+z*Math.sin(a))}c.closePath()}
+function frame(now){const dt=Math.min(.05,(now-(frame.l||now))/1000);frame.l=now;const d=devicePixelRatio||1,W=innerWidth,H=innerHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
+ if(S){if(disp!==S.score){const g=S.score-disp;disp=Math.abs(g)<1?S.score:disp+g*Math.min(1,dt*9);$("s").textContent=Math.round(disp)}
+  const t=S.hand[S.sel],live=!over&&S.left>0,pv=live&&(pend||hover),spots=new Set();for(const k in S.b){const[q,r]=k.split(",").map(Number);for(const[a,b]of D){const j=id(q+a,r+b);if(!S.b[j])spots.add(j)}}
+  c.textAlign="center";c.textBaseline="middle";
+  if(live)for(const k of spots){const[q,r]=k.split(",").map(Number),[x,y]=px(q,r);if(x<-60||y<-60||x>W+60||y>H+60)continue;const[p]=points(q,r,t);hex(x,y,cam.z*.9);c.fillStyle=p>9?"rgba(47,125,70,.36)":p>3?"rgba(47,125,70,.22)":p<0?"rgba(184,58,78,.22)":"rgba(255,255,255,.3)";c.fill();if(p&&!(pv&&pv[0]===q&&pv[1]===r)){c.fillStyle=p<0?"#8f2439":"#1f5a33";c.font=`800 ${cam.z*.38}px Nunito Sans,sans-serif`;c.fillText((p>0?"+":"")+p,x,y)}}
+  const L=Object.entries(S.b).map(([k,v])=>[...k.split(",").map(Number),v,k]).sort((a,b)=>a[1]-b[1]);
+  for(const[q,r,v,k]of L){const[x,y]=px(q,r);if(x<-80||y<-80||x>W+80||y>H+80)continue;let s=1;if(pop[k]!==undefined){pop[k]+=dt*3.4;if(pop[k]>=1||calm)delete pop[k];else s=1+.28*Math.sin(pop[k]*Math.PI)}hex(x,y+cam.z*.13,cam.z*.97*s);c.fillStyle="rgba(36,64,47,.28)";c.fill();hex(x,y,cam.z*.97*s);c.fillStyle=T[v].c;c.fill();hex(x,y,cam.z*.86*s);c.strokeStyle="rgba(255,255,255,.38)";c.lineWidth=2;c.stroke();c.font=`${cam.z*.82*s}px ${EMO}`;c.fillStyle="#000";c.fillText(T[v].e,x,y+cam.z*.04);
+   if(T[v].k==="animal"&&likes(q,r,v)>=3){c.font=`${cam.z*.34}px ${EMO}`;c.fillText("💚",x+cam.z*.5,y-cam.z*.48)}}
+  if(pv&&free(...pv)){const[x,y]=px(...pv);c.globalAlpha=.8;hex(x,y,cam.z*.95);c.fillStyle=T[t].c;c.fill();c.font=`${cam.z*.8}px ${EMO}`;c.fillStyle="#000";c.fillText(T[t].e,x,y);c.globalAlpha=1;hex(x,y,cam.z*.95);c.strokeStyle="#f2a93b";c.lineWidth=pend&&!calm?4+1.6*Math.sin(now/150):4;c.stroke();const[p,ps]=points(pv[0],pv[1],t);for(const[q,r,v]of ps){const[a,b]=px(q,r);tag(a,b-cam.z*.55,v,.44)}tag(x,y-cam.z*.9,p,.62)}
+  for(const f of fx){f.t+=dt;if(f.t<0)continue;const[x,y]=px(f.q,f.r);c.globalAlpha=Math.max(0,1-f.t/1.1);tag(x,y-cam.z*(.5+f.t*.9),f.v,f.small?.44:.8);c.globalAlpha=1}fx=fx.filter(f=>f.t<1.1)}
+ if(msg){msg.a+=dt;if(msg.a>2.8)msg=null;else{c.textAlign="center";c.textBaseline="middle";c.globalAlpha=Math.min(1,(2.8-msg.a)*2);let fs=22;c.font=`400 ${fs}px Chelsea Market,sans-serif`;let w=c.measureText(msg.t).width;const mw=Math.max(150,area.w-60);if(w>mw){fs=fs*mw/w;c.font=`400 ${fs}px Chelsea Market,sans-serif`;w=mw}w+=40;const mx=Math.max(w/2+8,Math.min(W-w/2-8,area.x+area.w/2)),my=area.y+34;c.fillStyle="#24402f";c.beginPath();if(c.roundRect)c.roundRect(mx-w/2,my-23,w,46,14);else c.rect(mx-w/2,my-23,w,46);c.fill();c.fillStyle="#fff";c.fillText(msg.t,mx,my+1);c.globalAlpha=1}}
+ requestAnimationFrame(frame)}
+function tag(x,y,v,s){c.font=`800 ${cam.z*s}px Nunito Sans,sans-serif`;c.lineWidth=5;c.lineJoin="round";c.strokeStyle="#fffaf0";const t=(v>=0?"+":"")+v;c.strokeText(t,x,y);c.fillStyle=v<0?"#b83a4e":"#2f7d46";c.fillText(t,x,y)}
+// touch and mouse: drag to move, pinch or wheel to zoom. A finger tap shows the tile on a spot first, a second tap places it. A mouse click places at once, the pointer already shows the preview.
+const P=new Map();let drag=null,pd=0;
+function tap(q,r,mouse){if(!S||over||S.left<=0)return;if(!free(q,r)){if(pend){pend=null;ui()}return}if(mouse||(pend&&pend[0]===q&&pend[1]===r))place(q,r);else{pend=[q,r];buzz(8);beep(520,.03);ui()}}
+cv.onpointerdown=e=>{try{cv.setPointerCapture(e.pointerId)}catch(x){}const k=e.pointerType!=="mouse";if(k!==coarse){coarse=k;if(S)ui()}P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1)drag={x:e.clientX,y:e.clientY,m:0,lim:k?12:7};pd=0};
+cv.onpointermove=e=>{if(P.has(e.pointerId)){const o=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd)zoom(d/pd,(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2);pd=d;if(drag)drag.m=99}else if(drag){drag.m=Math.max(drag.m,Math.hypot(e.clientX-drag.x,e.clientY-drag.y));if(drag.m>drag.lim){cam.x+=e.clientX-o[0];cam.y+=e.clientY-o[1]}}}hover=e.pointerType==="mouse"?cell(e.clientX,e.clientY):null};
+cv.onpointerup=cv.onpointercancel=e=>{P.delete(e.pointerId);pd=0;if(!P.size){if(drag&&drag.m<=drag.lim&&e.type==="pointerup")tap(...cell(e.clientX,e.clientY),e.pointerType==="mouse");drag=null}};cv.onpointerleave=()=>hover=null;
+function zoom(f,x,y){const z=Math.max(22,Math.min(84,cam.z*f));f=z/cam.z;cam.x=x-(x-cam.x)*f;cam.y=y-(y-cam.y)*f;cam.z=z}cv.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY<0?1.1:.9,e.clientX,e.clientY)},{passive:false});
+addEventListener("keydown",e=>{if(!S)return;if(e.key==="Escape"&&!$("ov").hidden&&!over){hide();return}if(!$("ov").hidden)return;if(e.key>="1"&&e.key<="3"){S.sel=e.key-1;ui()}else if(e.key==="z")undo();else if(e.key==="Enter"&&pend&&document.activeElement===document.body)place(...pend)});
+let ac=null;function beep(f,v){if(!M.snd)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(v||.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.22);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.24)}catch(e){}}
+function buzz(p){if(!M.vib||!navigator.vibrate)return;try{navigator.vibrate(p)}catch(e){}}
+if(!S||!S.b||!(S.left>0))fresh();if(S.o===undefined)S.o=avail().length;disp=S.score;$("s").textContent=disp;ui();centre();menu();requestAnimationFrame(frame);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{const ox=area.y+area.h/2;layout();cam.y+=area.y+area.h/2-ox});
+</script>
+</body></html>
