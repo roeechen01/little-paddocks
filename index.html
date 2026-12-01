@@ -1,6 +1,6 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Little Paddocks</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Paddocks"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#bfe3d6"><style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
-<!-- Built from paddocks.html: this wrapper plus that file, unchanged. Edit paddocks.html, then rebuild. -->
-<title>Little Paddocks</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Pocket Zoo</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Pocket Zoo"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#bfe3d6"><style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<!-- Built from pocket-zoo.html: this wrapper plus that file, unchanged. Edit pocket-zoo.html, then rebuild. -->
+<title>Pocket Zoo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chelsea+Market&family=Nunito+Sans:wght@500;700;800&display=swap">
 <style>
@@ -149,7 +149,7 @@ function newZoo(){fresh();hide();ui();centre()}
 function nextAnimal(){const t=AN.find(a=>T[a].at>M.total);return t?`Next animal at ${T[t].at} points.`:"Every animal is unlocked."}
 function show(h){$("ov").innerHTML=`<div class="card">${h}</div>`;$("ov").hidden=false;$("ov").scrollTop=0}function hide(){$("ov").hidden=true}
 function menu(){const go=S&&S.left>0&&!over,started=go&&Object.keys(S.b).length>4,first=!M.total&&M.games<=1&&!started;
- show(`<h1>Little Paddocks</h1><p>${first?"Build a small zoo one tile at a time. Every animal likes one thing. Put it next to that thing to score.":`${M.games} ${M.games===1?"zoo":"zoos"} built. Best: ${M.best} points. ${nextAnimal()}`}</p>
+ show(`<h1>Pocket Zoo</h1><p>${first?"Build a small zoo one tile at a time. Every animal likes one thing. Put it next to that thing to score.":`${M.games} ${M.games===1?"zoo":"zoos"} built. Best: ${M.best} points. ${nextAnimal()}`}</p>
  <div class="al">${AN.map(a=>{const ok=T[a].at<=M.total;return`<div class="${ok?"":"no"}"><span>${T[a].e}</span>${ok?T[a].n:"at "+T[a].at}</div>`}).join("")}</div>
  <div class="row"><button class="b q" id="snd"></button>${navigator.vibrate?`<button class="b q" id="vib"></button>`:""}</div>
  <div class="row">${go?`<button class="b" id="res">${started?"Go on":"Play"}</button>`:""}${first?"":`<button class="b ${go?"q":""}" id="nw">New zoo</button>`}</div>`);
